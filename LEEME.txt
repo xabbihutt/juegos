@@ -1,0 +1,21 @@
+TOUPA SOFT - WEB DE JUEGOS
+==========================
+
+Estructura:
+  index.html                       menú principal (lista de juegos al principio del <script>)
+  img/                             miniaturas 640x400 (png o jpg)
+  juegos/<nombre-del-juego>/index.html   cada juego en su carpeta
+  .nojekyll                        archivo vacío para que GitHub Pages publique todo tal cual
+
+Para añadir un juego:
+  1. Crea la carpeta juegos/<nombre>/ y mete el juego como index.html
+  2. Pon su miniatura en img/<nombre>.png (640x400)
+  3. En index.html copia un bloque { ... } de la lista JUEGOS y cambia los datos
+
+Fútbol matemático: sustituye juegos/futbol-matematico/index.html por el HTML del juego.
+
+Publicar en GitHub Pages:
+  1. Crea un repositorio público llamado  <tu-usuario>.github.io
+  2. Sube TODO el contenido de esta carpeta (no la carpeta en sí) a la raíz del repositorio
+  3. Settings > Pages > Source: "Deploy from a branch", rama main, carpeta / (root)
+  4. En un par de minutos estará en  https://<tu-usuario>.github.io

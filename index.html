@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toupa Soft · Juegos gratis online</title>
+<meta name="description" content="Juegos gratis para jugar en el navegador, en el ordenador y en el móvil. Remakes de clásicos y juegos originales de Toupa Soft.">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif; background: #eef3f7; color: #1f2a36; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---- cabecera ---- */
+  header { background: linear-gradient(90deg, #ff7a18, #ff4d6d 55%, #8f3cff); color: #fff;
+    box-shadow: 0 3px 12px rgba(0,0,0,.18); position: sticky; top: 0; z-index: 10; }
+  .bar { max-width: 1200px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: bold; letter-spacing: 1px;
+    text-shadow: 2px 2px 0 rgba(0,0,0,.2); white-space: nowrap; }
+  .logo .dot { width: 38px; height: 38px; border-radius: 10px; background: #fff; color: #ff4d6d;
+    display: flex; align-items: center; justify-content: center; font-size: 22px; text-shadow: none; }
+  .logo small { font-size: 14px; font-weight: normal; opacity: .9; letter-spacing: 0; }
+  .search { flex: 1; min-width: 180px; max-width: 420px; margin-left: auto; position: relative; }
+  .search input { width: 100%; padding: 10px 14px 10px 38px; border-radius: 22px; border: 0; font-size: 15px;
+    font-family: inherit; outline: none; box-shadow: inset 0 2px 4px rgba(0,0,0,.12); }
+  .search svg { position: absolute; left: 12px; top: 50%; margin-top: -9px; }
+  nav { background: rgba(0,0,0,.12); }
+  nav .bar { padding: 6px 16px; gap: 6px; }
+  .chip { border: 0; background: rgba(255,255,255,.18); color: #fff; font-family: inherit; font-size: 14px; font-weight: bold;
+    padding: 6px 14px; border-radius: 16px; cursor: pointer; }
+  .chip:hover { background: rgba(255,255,255,.32); }
+  .chip.on { background: #fff; color: #ff4d6d; }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 18px 16px 30px; }
+
+  /* ---- destacado ---- */
+  .hero { display: flex; gap: 22px; background: #fff; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 4px 16px rgba(30,50,80,.12); margin-bottom: 26px; }
+  .hero .pic { display: block; flex: 0 0 52%; position: relative; background: #ddd; min-height: 220px; }
+  .hero .pic img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero .txt { padding: 20px 22px 20px 0; display: flex; flex-direction: column; justify-content: center; }
+  .hero .kicker { color: #ff4d6d; font-weight: bold; font-size: 13px; letter-spacing: 2px; }
+  .hero h2 { font-size: 34px; margin: 4px 0 8px; }
+  .hero p { margin: 0 0 16px; line-height: 1.45; color: #475566; }
+  .play { display: inline-block; align-self: flex-start; background: #2ec866; color: #fff; font-weight: bold; font-size: 18px;
+    padding: 10px 26px; border-radius: 26px; box-shadow: 0 4px 0 #1f9a4c; }
+  .play:hover { background: #33d870; }
+
+  h3.sec { font-size: 20px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  h3.sec:before { content: ""; width: 6px; height: 22px; border-radius: 3px; background: #ff4d6d; }
+
+  /* ---- rejilla de juegos ---- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+  .card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(30,50,80,.1);
+    transition: transform .15s, box-shadow .15s; display: flex; flex-direction: column; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(30,50,80,.18); }
+  .thumb { position: relative; padding-top: 62.5%; background: #ccd; overflow: hidden; }
+  .thumb img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+  .card:hover .thumb img { transform: scale(1.07); }
+  .thumb .go { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
+    background: rgba(46,200,102,.95); opacity: 0; transition: opacity .2s; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+  .thumb .go:after { content: ""; position: absolute; left: 23px; top: 17px; border-left: 18px solid #fff;
+    border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+  .card:hover .go { opacity: 1; }
+  .badge { position: absolute; top: 8px; left: 8px; background: #ff4d6d; color: #fff; font-size: 12px; font-weight: bold;
+    padding: 2px 8px; border-radius: 8px; }
+  .info { padding: 10px 12px 12px; display: flex; flex-direction: column; flex: 1; }
+  .info h4 { margin: 0 0 4px; font-size: 17px; }
+  .info p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.4; color: #566476; flex: 1; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .tag { font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 6px; background: #eef1ff; color: #5a4bd6; }
+  .dev { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: #e8f8ee; color: #1f8a47; }
+  .empty { color: #7b8794; padding: 20px 0; }
+
+  /* hueco para publicidad (oculto hasta tener AdSense) */
+  .ad { display: none; margin: 22px 0; min-height: 90px; text-align: center; }
+
+  footer { background: #1f2a36; color: #aab6c4; font-size: 13px; }
+  footer .bar { justify-content: space-between; padding: 16px; }
+  footer a { color: #fff; }
+
+  @media (max-width: 700px) {
+    .hero { flex-direction: column; gap: 0; }
+    .hero .pic { flex: none; padding-top: 56%; min-height: 0; }
+    .hero .txt { padding: 14px 16px 18px; }
+    .hero h2 { font-size: 26px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .info p { font-size: 12.5px; }
+    .logo { font-size: 22px; } .logo small { display: none; }
+    .search { max-width: none; flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="logo" href="index.html"><span class="dot">&#9654;</span> Toupa Soft <small>juegos gratis</small></a>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7" stroke="#889" stroke-width="2.5" fill="none"/><path d="M15 15 L21 21" stroke="#889" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Buscar juego..." autocomplete="off">
+    </div>
+  </div>
+  <nav><div class="bar" id="cats"></div></nav>
+</header>
+
+<main>
+  <section class="hero" id="hero"></section>
+
+  <!-- Hueco de publicidad: cuando tengas AdSense, pega aquí el bloque de anuncio y quita display:none en .ad -->
+  <div class="ad" id="ad-top"></div>
+
+  <h3 class="sec" id="title">Todos los juegos</h3>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  <div class="bar">
+    <span>&copy; <span id="year"></span> Toupa Soft &middot; Juegos gratis para el navegador</span>
+    <span><a href="mailto:toupafilms@gmail.com">Contacto</a></span>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   LISTA DE JUEGOS: para añadir uno nuevo, copia un bloque { ... }
+   - url:   carpeta del juego (dentro de "juegos/")
+   - img:   miniatura 640x400 (dentro de "img/")
+   - desc:  explicación breve que sale bajo la miniatura
+   - cats:  categorías (salen como botones arriba)
+   - movil: true si se puede jugar en el móvil
+   - nuevo: true para la etiqueta NUEVO
+   El primero de la lista con destacado:true sale en grande arriba.
+   ========================================================= */
+var JUEGOS = [
+  {
+    titulo: 'Ranas',
+    url: 'juegos/ranas/index.html',
+    img: 'img/ranas.png',
+    desc: 'Pisa todos los huevos sin que te atrapen las ranas. 8 niveles con botas, charcas, compuertas y huevos que eclosionan.',
+    largo: 'Remake del juego en BASIC de Víctor Díaz de 1984. Pisa todos los huevos del estanque mientras las ranas te persiguen. Cada nivel trae una novedad: ranas cazadoras, botas para atraparlas, charcas, huevos de cáscara dura, compuertas y huevos que eclosionan. Se juega con las flechas o, en el móvil, con la cruceta, deslizando el dedo o inclinando el teléfono.',
+    cats: ['Arcade', 'Clásicos'],
+    movil: true, nuevo: true, destacado: true
+  },
+  {
+    titulo: 'Fútbol matemático',
+    url: 'juegos/futbol-matematico/index.html',
+    img: 'img/futbol-matematico.png',
+    desc: 'Calcula el ángulo y la fuerza, ten en cuenta el viento y marca gol. Contra un amigo o contra la máquina.',
+    cats: ['Deportes', 'Matemáticas'],
+    movil: false, nuevo: true
+  }
+];
+
+var catActiva = 'Todos';
+
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function norm(s) { return String(s).toLowerCase().normalize ? s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') : s.toLowerCase(); }
+
+function pintarCategorias() {
+  var cats = ['Todos'];
+  JUEGOS.forEach(function (j) { j.cats.forEach(function (c) { if (cats.indexOf(c) < 0) cats.push(c); }); });
+  cats.push('Para móvil');
+  var h = '';
+  cats.forEach(function (c) { h += '<button class="chip' + (c === catActiva ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; });
+  document.getElementById('cats').innerHTML = h;
+}
+
+function pintarDestacado() {
+  var j = JUEGOS.filter(function (x) { return x.destacado; })[0] || JUEGOS[0];
+  if (!j) return;
+  document.getElementById('hero').innerHTML =
+    '<a class="pic" href="' + esc(j.url) + '"><img src="' + esc(j.img) + '" alt="' + esc(j.titulo) + '"></a>' +
+    '<div class="txt"><span class="kicker">JUEGO DESTACADO</span><h2>' + esc(j.titulo) + '</h2>' +
+    '<p>' + esc(j.largo || j.desc) + '</p><a class="play" href="' + esc(j.url) + '">&#9654; Jugar</a></div>';
+}
+
+function pintarJuegos() {
+  var q = norm(document.getElementById('q').value.trim());
+  var lista = JUEGOS.filter(function (j) {
+    if (catActiva === 'Para móvil' && !j.movil) return false;
+    if (catActiva !== 'Todos' && catActiva !== 'Para móvil' && j.cats.indexOf(catActiva) < 0) return false;
+    if (q && norm(j.titulo + ' ' + j.desc + ' ' + j.cats.join(' ')).indexOf(q) < 0) return false;
+    return true;
+  });
+  var h = '';
+  lista.forEach(function (j) {
+    h += '<a class="card" href="' + esc(j.url) + '">' +
+      '<div class="thumb"><img src="' + esc(j.img) + '" alt="' + esc(j.titulo) + '" loading="lazy">' +
+      (j.nuevo ? '<span class="badge">NUEVO</span>' : '') + '<span class="go"></span></div>' +
+      '<div class="info"><h4>' + esc(j.titulo) + '</h4><p>' + esc(j.desc) + '</p><div class="meta">';
+    j.cats.forEach(function (c) { h += '<span class="tag">' + esc(c) + '</span>'; });
+    h += '<span class="dev">' + (j.movil ? 'PC y móvil' : 'PC') + '</span></div></div></a>';
+  });
+  document.getElementById('grid').innerHTML = h || '<div class="empty">No hay juegos que coincidan con la búsqueda.</div>';
+  document.getElementById('title').textContent = (catActiva === 'Todos' ? 'Todos los juegos' : catActiva) + ' (' + lista.length + ')';
+}
+
+document.getElementById('cats').addEventListener('click', function (e) {
+  var c = e.target.getAttribute && e.target.getAttribute('data-cat');
+  if (!c) return;
+  catActiva = c; pintarCategorias(); pintarJuegos();
+});
+document.getElementById('q').addEventListener('input', pintarJuegos);
+document.getElementById('year').textContent = new Date().getFullYear();
+
+pintarCategorias(); pintarDestacado(); pintarJuegos();
+</script>
+</body>
+</html>

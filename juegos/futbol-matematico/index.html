@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Fútbol matemático — Toupa Soft</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 12px;
+    background: #008080;
+    background-image: radial-gradient(#0a8a8a 1px, transparent 1px);
+    background-size: 4px 4px;
+    font-family: Tahoma, Verdana, "MS Sans Serif", sans-serif;
+    font-size: 13px; color: #000;
+  }
+  .win {
+    background: #c0c0c0;
+    border: 2px solid; border-color: #fff #404040 #404040 #fff;
+    box-shadow: 1px 1px 0 #000;
+    margin: 0 auto;
+  }
+  .title {
+    background: linear-gradient(90deg, #000080, #1084d0);
+    color: #fff; font-weight: bold; padding: 4px 8px;
+    display: flex; justify-content: space-between; align-items: center;
+    letter-spacing: 1px;
+  }
+  .title small { font-weight: normal; opacity: .85; letter-spacing: 0; }
+  .btn {
+    background: #c0c0c0; font: bold 13px Tahoma, Verdana, sans-serif;
+    border: 2px solid; border-color: #fff #404040 #404040 #fff;
+    box-shadow: 1px 1px 0 #000; padding: 5px 14px; cursor: pointer;
+  }
+  .btn:active { border-color: #404040 #fff #fff #404040; box-shadow: none; }
+  .btn:disabled { color: #808080; text-shadow: 1px 1px 0 #fff; cursor: default; }
+  .btn.big { font-size: 18px; padding: 8px 28px; }
+  input[type=text], input[type=number], select {
+    font: 13px Tahoma, Verdana, sans-serif;
+    border: 2px solid; border-color: #404040 #fff #fff #404040;
+    background: #fff; padding: 2px 4px;
+  }
+  input:disabled { background: #d8d8d8; }
+  fieldset { border: 2px groove #fff; margin: 0 0 8px; padding: 6px 10px; }
+  legend { font-weight: bold; }
+
+  /* ---------- Menú ---------- */
+  #menuWin { max-width: 640px; }
+  #menuWin .body { padding: 12px; }
+  .logo {
+    font-family: "Courier New", monospace; font-weight: bold;
+    font-size: 34px; text-align: center; color: #ffff55;
+    background: #000; padding: 10px 6px 6px;
+    border: 2px solid; border-color: #404040 #fff #fff #404040;
+    text-shadow: 3px 3px 0 #aa0000; letter-spacing: 3px; margin-bottom: 10px;
+  }
+  .logo span { display: block; font-size: 13px; color: #55ff55; text-shadow: none; letter-spacing: 1px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .frow { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+  .frow label.l { width: 86px; }
+  .help { font-size: 12px; background: #ffffe1; border: 1px solid #808080; padding: 6px 8px; line-height: 1.45; }
+  .center { text-align: center; margin-top: 10px; }
+
+  /* ---------- Juego ---------- */
+  #gameWin { max-width: 1220px; }
+  #scoreboard {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    background: #000; color: #fff; margin: 6px; padding: 6px 10px;
+    border: 2px solid; border-color: #404040 #fff #fff #404040;
+    font-family: "Courier New", monospace; font-weight: bold;
+  }
+  .sbname { font-size: 18px; display: flex; align-items: center; gap: 8px; min-width: 160px; }
+  .sbname.r { justify-content: flex-end; }
+  .sw { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff; }
+  .led { font-size: 32px; color: #ff4040; background: #200000; padding: 0 10px; border: 1px solid #500; min-width: 48px; text-align: center; }
+  #sbTarget { font-size: 12px; color: #55ff55; }
+  .gbody { display: flex; gap: 6px; padding: 0 6px 6px; flex-wrap: wrap; }
+  .fieldBox {
+    flex: 1 1 620px; background: #000; padding: 4px;
+    border: 2px solid; border-color: #404040 #fff #fff #404040;
+  }
+  #field {
+    width: 100%; display: block;
+    image-rendering: crisp-edges; image-rendering: pixelated;
+  }
+  .panel { flex: 0 0 262px; display: flex; flex-direction: column; gap: 6px; }
+  .box { border: 2px groove #fff; padding: 6px 8px; }
+  .box h4 { margin: 0 0 4px; font-size: 12px; color: #000080; text-transform: uppercase; letter-spacing: 1px; }
+  #turnName { font-weight: bold; font-size: 16px; display: flex; align-items: center; gap: 6px; }
+  #turnInfo { font-size: 12px; margin-top: 2px; }
+  #windBar { display: flex; gap: 2px; margin-top: 3px; }
+  #windBar i { width: 18px; height: 8px; background: #808080; border: 1px solid #404040; display: block; }
+  #windBar i.on { background: #00c0ff; }
+  #dial { display: block; margin: 0 auto; width: 170px; height: 170px; }
+  .inrow { display: flex; align-items: center; justify-content: space-between; margin: 4px 0; }
+  .inrow input { width: 80px; font-size: 16px; font-weight: bold; text-align: right; }
+  #btnShoot { width: 100%; margin-top: 4px; font-size: 16px; }
+  #lastShots { font-size: 12px; line-height: 1.5; }
+  #log {
+    height: 92px; overflow-y: auto; background: #000; color: #55ff55;
+    font: 12px "Courier New", monospace; padding: 4px;
+    border: 2px solid; border-color: #404040 #fff #fff #404040;
+  }
+  .tools { display: flex; gap: 6px; }
+  .tools .btn { flex: 1; padding: 4px 6px; font-size: 12px; }
+  .hidden { display: none !important; }
+  .foot { text-align: center; color: #e0ffff; font-size: 11px; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- ======================= MENÚ ======================= -->
+<div class="win" id="menuWin">
+  <div class="title">Fútbol matemático <small>Toupa Soft</small></div>
+  <div class="body">
+    <div class="logo">⚽ FÚTBOL MATEMÁTICO ⚽</div>
+
+    <fieldset>
+      <legend>Partida</legend>
+      <div class="frow"><label class="l">Modo:</label>
+        <label><input type="radio" name="mode" value="cpu" checked> Humano contra máquina</label>
+        <label><input type="radio" name="mode" value="2p"> 2 jugadores</label>
+      </div>
+      <div class="frow" id="rowDiff"><label class="l">Dificultad:</label>
+        <select id="mDiff">
+          <option value="facil">Fácil</option>
+          <option value="normal" selected>Normal</option>
+          <option value="dificil">Difícil</option>
+        </select>
+        <span style="font-size:11px">(la máquina juega con el equipo 2)</span>
+      </div>
+      <div class="frow"><label class="l">Gana quien:</label>
+        llegue a <input type="number" id="mGoals" min="1" max="20" value="3" style="width:54px"> goles
+      </div>
+      <div class="frow"><label class="l">Opciones:</label>
+        <label><input type="checkbox" id="mKeepers" checked> Los porteros paran</label>
+        <label><input type="checkbox" id="mSound" checked> Sonido</label>
+      </div>
+    </fieldset>
+
+    <div class="grid2">
+      <fieldset>
+        <legend>Equipo 1 (ataca →)</legend>
+        <div class="frow"><label class="l">Nombre:</label><input type="text" id="mNameA" value="LOCAL" maxlength="12" style="width:120px"></div>
+        <div class="frow"><label class="l">Camiseta:</label><select id="mColA"></select></div>
+        <div class="frow"><label class="l">Alineación:</label><select id="mFormA"></select></div>
+      </fieldset>
+      <fieldset>
+        <legend>Equipo 2 (← ataca)</legend>
+        <div class="frow"><label class="l">Nombre:</label><input type="text" id="mNameB" value="VISITANTE" maxlength="12" style="width:120px"></div>
+        <div class="frow"><label class="l">Camiseta:</label><select id="mColB"></select></div>
+        <div class="frow"><label class="l">Alineación:</label><select id="mFormB"></select></div>
+      </fieldset>
+    </div>
+
+    <div class="help">
+      <b>Cómo se juega.</b> En cada turno escribe el <b>ángulo</b> (0–360º) y la <b>fuerza</b> (0–100) y pulsa <b>Intro</b>.
+      0º = hacia la derecha, 90º = hacia arriba, 180º = izquierda, 270º = abajo. Con fuerza 100 el balón recorre unos 60 m.
+      El <b>viento</b> desvía el balón y cambia en cada turno. Si el balón se queda en el campo, lo controla el jugador
+      más cercano, de cualquier equipo. Si pasa por encima o muy cerca de un jugador de campo, este se queda con el balón,
+      salvo que vaya demasiado fuerte: entonces rebota en él. Nadie puede recibir su propio pase, salvo que el balón rebote antes en otro jugador. Si sale, saca el rival. En los saques de banda la fuerza máxima es 35.
+      Hay <b>fuera de juego</b>: la línea amarilla de puntos marca dónde está.
+    </div>
+    <div class="center"><button class="btn big" id="btnStart">¡A JUGAR!</button></div>
+  </div>
+</div>
+
+<!-- ======================= JUEGO ======================= -->
+<div class="win hidden" id="gameWin">
+  <div class="title">Fútbol matemático <small>Toupa Soft</small></div>
+  <div id="scoreboard">
+    <div class="sbname r"><span id="sbNameA">LOCAL</span><span class="sw" id="sbSwA"></span></div>
+    <div class="led" id="sbScoreA">0</div>
+    <div style="text-align:center"><div style="font-size:20px">-</div><div id="sbTarget">a 3</div></div>
+    <div class="led" id="sbScoreB">0</div>
+    <div class="sbname"><span class="sw" id="sbSwB"></span><span id="sbNameB">VISITANTE</span></div>
+  </div>
+  <div class="gbody">
+    <div class="fieldBox"><canvas id="field"></canvas></div>
+    <div class="panel">
+      <div class="box">
+        <h4>Turno</h4>
+        <div id="turnName"><span class="sw" id="turnSw"></span><span id="turnTeam">—</span></div>
+        <div id="turnInfo">—</div>
+      </div>
+      <div class="box">
+        <h4>Viento</h4>
+        <div id="windText">—</div>
+        <div id="windBar"></div>
+      </div>
+      <div class="box">
+        <h4>Ángulo (solo informativo)</h4><div style="font-size:11px;margin-bottom:2px">Flecha de color: tu tiro · flecha <span style="color:#0070c0;font-weight:bold">azul</span>: viento</div>
+        <canvas id="dial" width="170" height="170"></canvas>
+      </div>
+      <div class="box">
+        <div class="inrow"><label for="inAngle"><b>Ángulo</b> (0-360)</label><input type="number" id="inAngle" min="0" max="360" step="1"></div>
+        <div class="inrow"><label for="inForce"><b id="forceLabel">Fuerza (0-100)</b></label><input type="number" id="inForce" min="1" max="100" step="1"></div>
+        <button class="btn" id="btnShoot">CHUTAR ⏎</button>
+      </div>
+      <div class="box"><h4>Últimos tiros</h4><div id="lastShots">—</div></div>
+      <div id="log"></div>
+      <div class="tools">
+        <button class="btn" id="btnSound">🔊 Sonido</button>
+        <button class="btn" id="btnMenu">Menú</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="foot">Fútbol matemático v5 · Toupa Soft</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   CONSTANTES
+   ===================================================================== */
+const FW = 105, FH = 68;          // campo en metros
+const M = 5;                      // margen alrededor del campo (m)
+const S = 4;                      // píxeles por metro (resolución interna, luego se escala)
+const GOAL_HALF = 3.66;           // media portería
+const BALL_R = 0.11;
+const DIST_PER_FORCE = 0.6;       // fuerza 100 -> 60 m
+const WIND_K = 0.015;             // desvío por viento: viento * distancia * K
+const KEEPER_REACH = 3.6;         // alcance del portero (m)
+const THROW_MAX = 35;             // fuerza máxima en saque de banda
+const N_SAMPLES = 160;
+const CTRL_R = 1.3;               // radio en el que un jugador de campo toca el balón (m)
+const CTRL_SPEED = 0.45;          // por encima de esta velocidad relativa (0..1) el balón rebota
+const REBOUND_KEEP = 0.35;        // parte de la fuerza que conserva tras el rebote
+
+const COLORS = [
+  ["Rojo", "#d82020"], ["Azul", "#2448e0"], ["Blanco", "#f0f0f0"], ["Amarillo", "#f4d020"],
+  ["Negro", "#262626"], ["Celeste", "#60b8ff"], ["Naranja", "#ff8020"], ["Morado", "#8a34c8"]
+];
+const GK_COLORS = ["#30d0a0", "#ff70c8"];
+
+// Posiciones para el equipo que ataca hacia la derecha (x desde su propia línea de gol)
+const FORMS = {
+  "4-4-2":   [[2.5,34],[17,10],[16,26],[16,42],[17,58],[32,10],[31,26],[31,42],[32,58],[44,27],[44,41]],
+  "4-3-3":   [[2.5,34],[17,10],[16,26],[16,42],[17,58],[30,20],[28,34],[30,48],[44,12],[42,34],[44,56]],
+  "3-5-2":   [[2.5,34],[16,18],[15,34],[16,50],[31,7],[29,22],[27,34],[29,46],[31,61],[44,27],[44,41]],
+  "5-3-2":   [[2.5,34],[21,6],[15,20],[14,34],[15,48],[21,62],[30,20],[29,34],[30,48],[44,27],[44,41]],
+  "4-2-3-1": [[2.5,34],[17,10],[16,26],[16,42],[17,58],[27,26],[27,42],[37,12],[36,34],[37,56],[43,34]],
+  "3-4-3":   [[2.5,34],[16,18],[15,34],[16,50],[30,10],[29,26],[29,42],[30,58],[44,12],[42,34],[44,56]],
+  "5-4-1":   [[2.5,34],[21,6],[15,20],[14,34],[15,48],[21,62],[32,10],[31,26],[31,42],[32,58],[43,34]]
+};
+const KIND = {
+  kickoff:  { label: "Saque de centro",    max: 100 },
+  play:     { label: "Balón en juego",     max: 100 },
+  throw:    { label: "Saque de banda",     max: THROW_MAX },
+  goalkick: { label: "Saque de puerta",    max: 100 },
+  corner:   { label: "Saque de esquina",   max: 100 },
+  keeper:   { label: "Balón del portero",  max: 100 },
+  freekick: { label: "Tiro libre (fuera de juego)", max: 100 }
+};
+const CPU_CFG = {
+  facil:   { noiseA: 7,   noiseF: 7, range: 26, pick: 8 },
+  normal:  { noiseA: 3.2, noiseF: 4, range: 36, pick: 3 },
+  dificil: { noiseA: 1.2, noiseF: 2, range: 46, pick: 1 }
+};
+
+/* =====================================================================
+   UTILIDADES
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const tri = () => (Math.random() + Math.random() - 1); // -1..1 triangular
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const norm360 = a => ((a % 360) + 360) % 360;
+function lum(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+}
+
+/* =====================================================================
+   SONIDO (pitidos tipo PC speaker)
+   ===================================================================== */
+let AC = null;
+function beep(f, d, vol, when) {
+  if (!G.sound) return;
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = "square"; o.frequency.value = f;
+    const t = AC.currentTime + (when || 0), v = vol || 0.05;
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t + d + 0.02);
+  } catch (e) {}
+}
+const sfx = {
+  kick()    { beep(170, .08, .06); beep(85, .12, .05, .03); },
+  whistle() { for (let i = 0; i < 8; i++) beep(i % 2 ? 2150 : 1950, .06, .025, i * .06); },
+  goal()    { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => beep(f, .16, .045, i * .12)); },
+  out()     { beep(320, .12, .05); beep(200, .2, .05, .12); },
+  save()    { beep(600, .05, .05); beep(400, .14, .05, .06); },
+  ctrl()    { beep(880, .05, .03); beep(1320, .05, .03, .05); },
+  key()     { beep(1400, .015, .02); },
+  win()     { [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => beep(f, .22, .05, i * .18)); },
+  err()     { beep(110, .2, .05); },
+  bounce()  { beep(260, .05, .06); beep(520, .04, .04, .04); }
+};
+
+/* =====================================================================
+   ESTADO
+   ===================================================================== */
+const G = {
+  id: 0, sound: true, phase: "menu",
+  teams: [], target: 3, mode: "cpu", diff: "normal", keepers: true,
+  ball: { x: 52.5, y: 34 }, turn: 0, ctrl: null, kind: "kickoff", maxF: 100,
+  wind: null, trail: [], flight: null, walks: [], banner: null
+};
+
+/* =====================================================================
+   MENÚ
+   ===================================================================== */
+function fillMenu() {
+  for (const id of ["mColA", "mColB"]) {
+    const s = $(id);
+    COLORS.forEach(([n, c], i) => { const o = document.createElement("option"); o.value = c; o.textContent = n; s.appendChild(o); });
+  }
+  $("mColA").value = COLORS[0][1]; $("mColB").value = COLORS[1][1];
+  for (const id of ["mFormA", "mFormB"]) {
+    const s = $(id);
+    Object.keys(FORMS).forEach(k => { const o = document.createElement("option"); o.value = k; o.textContent = k; s.appendChild(o); });
+  }
+  $("mFormA").value = "4-4-2"; $("mFormB").value = "4-3-3";
+  document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", () => {
+    $("rowDiff").style.visibility = document.querySelector("input[name=mode]:checked").value === "cpu" ? "visible" : "hidden";
+  }));
+  $("btnStart").addEventListener("click", startFromMenu);
+}
+
+function startFromMenu() {
+  if ($("mColA").value === $("mColB").value) { alert("Los dos equipos no pueden llevar la misma camiseta."); return; }
+  G.mode = document.querySelector("input[name=mode]:checked").value;
+  G.diff = $("mDiff").value;
+  G.target = clamp(parseInt($("mGoals").value, 10) || 3, 1, 20);
+  G.keepers = $("mKeepers").checked;
+  G.sound = $("mSound").checked;
+  G.setup = {
+    names: [($("mNameA").value.trim() || "LOCAL").toUpperCase(), ($("mNameB").value.trim() || "VISITANTE").toUpperCase()],
+    colors: [$("mColA").value, $("mColB").value],
+    forms: [$("mFormA").value, $("mFormB").value]
+  };
+  newMatch();
+}
+
+function makeTeam(idx) {
+  const f = FORMS[G.setup.forms[idx]];
+  const groups = G.setup.forms[idx].split("-").map(Number);
+  const roles = ["gk"];
+  groups.forEach((n, gi) => { for (let k = 0; k < n; k++) roles.push(gi === 0 ? "def" : gi === groups.length - 1 ? "fwd" : "mid"); });
+  const players = f.map((p, i) => {
+    const x = idx === 0 ? p[0] : FW - p[0];
+    return { x, y: p[1], hx: x, hy: p[1], num: i + 1, gk: i === 0, role: roles[i], team: idx };
+  });
+  return {
+    name: G.setup.names[idx], color: G.setup.colors[idx], score: 0, last: null,
+    human: idx === 0 || G.mode === "2p", players
+  };
+}
+
+function newMatch() {
+  G.id++;
+  G.teams = [makeTeam(0), makeTeam(1)];
+  G.wind = null; G.trail = []; G.flight = null; G.walks = []; G.banner = null;
+  $("log").innerHTML = "";
+  $("menuWin").classList.add("hidden");
+  $("gameWin").classList.remove("hidden");
+  $("sbNameA").textContent = G.teams[0].name; $("sbNameB").textContent = G.teams[1].name;
+  $("sbSwA").style.background = G.teams[0].color; $("sbSwB").style.background = G.teams[1].color;
+  $("sbTarget").textContent = "a " + G.target;
+  updateScore(); updateSoundBtn(); updateLastShots();
+  const first = Math.random() < 0.5 ? 0 : 1;
+  log("Sorteo: empieza " + G.teams[first].name + ".");
+  kickoff(first);
+}
+
+function backToMenu() {
+  G.id++; G.phase = "menu"; G.flight = null; G.walks = [];
+  $("gameWin").classList.add("hidden");
+  $("menuWin").classList.remove("hidden");
+}
+
+/* =====================================================================
+   PANEL
+   ===================================================================== */
+function log(t) {
+  const d = document.createElement("div"); d.textContent = "> " + t;
+  $("log").appendChild(d); $("log").scrollTop = 99999;
+}
+function updateScore() { $("sbScoreA").textContent = G.teams[0].score; $("sbScoreB").textContent = G.teams[1].score; }
+function updateSoundBtn() { $("btnSound").textContent = G.sound ? "🔊 Sonido" : "🔇 Mudo"; }
+function updateLastShots() {
+  const h = G.teams.map(t => "<b>" + escapeHtml(t.name) + ":</b> " + (t.last ? t.last.a + "º · fuerza " + t.last.f : "—"));
+  $("lastShots").innerHTML = h.join("<br>");
+}
+function escapeHtml(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function updateTurnPanel() {
+  const t = G.teams[G.turn];
+  $("turnSw").style.background = t.color;
+  $("turnTeam").textContent = t.name + (t.human ? "" : " (CPU)");
+  $("turnInfo").textContent = (G.ctrl.gk ? "Portero" : "Jugador") + " nº " + G.ctrl.num + " · " + KIND[G.kind].label;
+  $("forceLabel").textContent = "Fuerza (0-" + G.maxF + ")";
+  $("inForce").max = G.maxF;
+  const w = G.wind;
+  $("windText").innerHTML = w.s === 0 ? "<b>Calma</b> (sin viento)" : "<b>Fuerza " + w.s + "</b> · sopla hacia " + w.a + "º " + arrowChar(w.a);
+  const bar = $("windBar"); bar.innerHTML = "";
+  for (let i = 1; i <= 10; i++) { const e = document.createElement("i"); if (i <= w.s) e.className = "on"; bar.appendChild(e); }
+  drawDial();
+}
+function arrowChar(a) { return ["→", "↗", "↑", "↖", "←", "↙", "↓", "↘"][Math.round(norm360(a) / 45) % 8]; }
+
+function setInputs(enabled) {
+  $("inAngle").disabled = !enabled; $("inForce").disabled = !enabled; $("btnShoot").disabled = !enabled;
+}
+
+/* Dial informativo 0–360º */
+function drawDial() {
+  const c = $("dial"), g = c.getContext("2d"), W = c.width, cx = W / 2, cy = W / 2, R = 66;
+  g.clearRect(0, 0, W, W);
+  g.fillStyle = "#001400"; g.beginPath(); g.arc(cx, cy, R + 14, 0, 7); g.fill();
+  g.strokeStyle = "#1f7f1f"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
+  g.font = "bold 10px 'Courier New', monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+  for (let a = 0; a < 360; a += 15) {
+    const r = a * Math.PI / 180, big = a % 45 === 0, ri = big ? R - 9 : R - 5;
+    g.strokeStyle = big ? "#55ff55" : "#2a9a2a"; g.lineWidth = big ? 2 : 1;
+    g.beginPath(); g.moveTo(cx + Math.cos(r) * ri, cy - Math.sin(r) * ri); g.lineTo(cx + Math.cos(r) * R, cy - Math.sin(r) * R); g.stroke();
+    if (big) { g.fillStyle = "#55ff55"; g.fillText(String(a), cx + Math.cos(r) * (R + 8), cy - Math.sin(r) * (R + 8)); }
+  }
+  // viento
+  if (G.wind && G.wind.s > 0) {
+    const r = G.wind.a * Math.PI / 180, L = 18 + G.wind.s * 3;
+    arrow(g, cx, cy, cx + Math.cos(r) * L, cy - Math.sin(r) * L, "#00c8ff", 2);
+  }
+  // ángulo escrito
+  const a = parseFloat($("inAngle").value);
+  const col = G.teams[G.turn] ? G.teams[G.turn].color : "#ff0";
+  if (!isNaN(a) && a >= 0 && a <= 360) {
+    const r = a * Math.PI / 180;
+    arrow(g, cx, cy, cx + Math.cos(r) * (R - 12), cy - Math.sin(r) * (R - 12), "#000", 6);
+    arrow(g, cx, cy, cx + Math.cos(r) * (R - 12), cy - Math.sin(r) * (R - 12), col === "#262626" ? "#bbb" : col, 3);
+    g.fillStyle = "#ffff55"; g.font = "bold 13px 'Courier New', monospace";
+    g.fillText(a + "º", cx, cy + 22);
+  }
+  g.fillStyle = "#55ff55"; g.beginPath(); g.arc(cx, cy, 3, 0, 7); g.fill();
+}
+function arrow(g, x1, y1, x2, y2, col, w) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 5 + w;
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.lineCap = "round";
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(a) * h * .6, y2 - Math.sin(a) * h * .6); g.stroke();
+  g.beginPath(); g.moveTo(x2, y2);
+  g.lineTo(x2 - Math.cos(a - .45) * h, y2 - Math.sin(a - .45) * h);
+  g.lineTo(x2 - Math.cos(a + .45) * h, y2 - Math.sin(a + .45) * h); g.closePath(); g.fill();
+}
+
+/* =====================================================================
+   FLUJO DE TURNOS
+   ===================================================================== */
+function newWind() {
+  if (!G.wind) G.wind = { a: Math.floor(rnd(0, 360)), s: Math.floor(rnd(0, 8)) };
+  else {
+    G.wind = {
+      a: Math.round(norm360(G.wind.a + rnd(-70, 70))),
+      s: clamp(G.wind.s + Math.round(rnd(-3, 3)), 0, 10)
+    };
+  }
+}
+
+function resetFormation() {
+  for (const t of G.teams) for (const p of t.players) { p.x = p.hx; p.y = p.hy; }
+}
+
+function kickoff(team) {
+  resetFormation();
+  G.trail = [];
+  G.ball = { x: FW / 2, y: FH / 2 };
+  let taker = null, best = 1e9;
+  for (const p of G.teams[team].players) { const d = dist(p, G.ball); if (d < best) { best = d; taker = p; } }
+  taker.x = G.ball.x; taker.y = G.ball.y;
+  sfx.whistle();
+  beginTurn(team, taker, "kickoff");
+}
+
+// Lleva al lanzador hasta el balón y a los porteros (que no tengan el balón) a su sitio
+async function prepareTurn(team, taker, kind) {
+  const id = G.id;
+  const moves = [{ p: taker, x: G.ball.x, y: G.ball.y }];
+  for (const t of G.teams) {
+    const gk = t.players[0];
+    if (gk !== taker && (gk.x !== gk.hx || gk.y !== gk.hy)) moves.push({ p: gk, x: gk.hx, y: gk.hy });
+  }
+  G.phase = "moving";
+  await walkMany(moves);
+  if (id !== G.id) return;
+  beginTurn(team, taker, kind);
+}
+
+function beginTurn(team, taker, kind) {
+  G.turn = team; G.ctrl = taker; G.kind = kind; G.maxF = KIND[kind].max;
+  newWind();
+  $("inAngle").value = ""; $("inForce").value = "";
+  updateTurnPanel();
+  if (G.teams[team].human) {
+    G.phase = "input"; setInputs(true);
+    $("inAngle").focus();
+  } else {
+    G.phase = "cpu"; setInputs(false);
+    cpuPlay(G.id);
+  }
+}
+
+function tryShootFromInputs() {
+  if (G.phase !== "input") return;
+  const a = parseFloat($("inAngle").value), f = parseFloat($("inForce").value);
+  if (isNaN(a) || a < 0 || a > 360) { sfx.err(); log("Ángulo no válido (0-360)."); $("inAngle").focus(); $("inAngle").select(); return; }
+  if (isNaN(f) || f <= 0 || f > G.maxF) { sfx.err(); log("Fuerza no válida (1-" + G.maxF + ")."); $("inForce").focus(); $("inForce").select(); return; }
+  shoot(a, f);
+}
+
+function shoot(a, f) {
+  setInputs(false);
+  const t = G.teams[G.turn];
+  t.last = { a: Math.round(a * 10) / 10, f: Math.round(f * 10) / 10 };
+  updateLastShots();
+  log(t.name + " nº" + G.ctrl.num + ": " + t.last.a + "º, fuerza " + t.last.f);
+  const offs = offsideMap(G.turn, G.kind);
+  const res = simulate(G.ball.x, G.ball.y, a, f, G.ctrl, G.wind);
+  res.offs = offs;
+  res.kicker = G.ctrl;
+  G.needSpread = G.kind === "kickoff";
+  const d = f * DIST_PER_FORCE;
+  const dur = (500 + d * 26) * ((res.pts.length - 1) / N_SAMPLES) + 120;
+  G.trail = [];
+  G.flight = { pts: res.pts, t0: performance.now(), dur, res, hitIdx: res.rebounds.map(r => r.idx), hitDone: 0 };
+  G.phase = "flying";
+  sfx.kick();
+  keeperReaction(res, dur);
+}
+
+// El portero se mueve hacia el tiro: llega al balón si lo para, se estira sin llegar si es gol
+function keeperReaction(res, dur) {
+  if (res.type !== "save" && res.type !== "goal") return;
+  const gk = G.teams[res.def].players[0], c = res.point;
+  const tx = c.x + (res.def === 0 ? 0.6 : -0.6), ty = c.y;
+  const dx = tx - gk.x, dy = ty - gk.y, L = Math.hypot(dx, dy);
+  if (L < 0.05) return;
+  const k = res.type === "save" ? 1 : Math.min(1, 1.2 / L);
+  const now = performance.now(), delay = dur * 0.35;
+  G.walks = [{ p: gk, sx: gk.x, sy: gk.y, ex: gk.x + dx * k, ey: gk.y + dy * k, t0: now + delay, dur: dur * 0.6 }];
+  G.walkDone = { at: now + dur, resolve: () => {} };
+}
+
+// Jugadores del equipo que ataca en posición de fuera de juego en el momento del pase
+function offsideMap(team, kind) {
+  const m = new Map();
+  if (kind === "throw" || kind === "goalkick" || kind === "corner" || kind === "kickoff") return m;
+  const line = offsideLine(team);
+  for (const p of G.teams[team].players) {
+    const ahead = team === 0 ? (p.x > FW / 2 && p.x > G.ball.x + 0.01 && p.x > line)
+                             : (p.x < FW / 2 && p.x < G.ball.x - 0.01 && p.x < line);
+    if (ahead && p !== G.ctrl) m.set(p, { x: p.x, y: p.y });
+  }
+  return m;
+}
+// Penúltimo rival (contando al portero)
+function offsideLine(team) {
+  const xs = G.teams[1 - team].players.map(p => p.x).sort((a, b) => a - b);
+  return team === 0 ? xs[xs.length - 2] : xs[1];
+}
+
+/* =====================================================================
+   FÍSICA 2D: distancia según fuerza + desvío por viento
+   ===================================================================== */
+function computePath(sx, sy, angle, force, wind) {
+  const d = force * DIST_PER_FORCE;
+  const ar = angle * Math.PI / 180, dx = Math.cos(ar), dy = -Math.sin(ar);
+  const wr = wind.a * Math.PI / 180;
+  const drx = Math.cos(wr) * wind.s * WIND_K * d, dry = -Math.sin(wr) * wind.s * WIND_K * d;
+  const pts = [];
+  for (let i = 0; i <= N_SAMPLES; i++) {
+    const t = i / N_SAMPLES, e = 1 - (1 - t) * (1 - t); // el balón va frenando
+    pts.push({ x: sx + dx * d * e + drx * t * t, y: sy + dy * d * e + dry * t * t });
+  }
+  return pts;
+}
+
+function closestOnSeg(A, B, p) {
+  const vx = B.x - A.x, vy = B.y - A.y, L2 = vx * vx + vy * vy || 1e-9;
+  const t = clamp(((p.x - A.x) * vx + (p.y - A.y) * vy) / L2, 0, 1);
+  const x = A.x + vx * t, y = A.y + vy * t;
+  return { x, y, t, d: Math.hypot(p.x - x, p.y - y) };
+}
+
+// Simula el recorrido completo: jugadores que cortan o desvían, líneas, porterías
+function simulate(sx, sy, a, f, kickerP, wind, rand) {
+  rand = rand || Math.random;
+  // el que chuta no puede recibir su propio pase, salvo que el balón haya rebotado antes en otro jugador
+  const outfield = G.teams[0].players.concat(G.teams[1].players).filter(p => !p.gk);
+  let all = [], ang = a, force = f, x0 = sx, y0 = sy, exclude = kickerP, lastTouch = kickerP.team, depth = 0;
+  const rebounds = [];
+  const inField = q => q.x >= 0 && q.x <= FW && q.y >= 0 && q.y <= FH;
+  for (;;) {
+    const path = computePath(x0, y0, ang, force, wind);
+    const seg = all.length ? [] : [path[0]];
+    let bounced = false;
+    for (let i = 1; i < path.length; i++) {
+      const A = path[i - 1], B = path[i];
+      // ¿pasa por encima o muy cerca de un jugador de campo?
+      let hit = null;
+      for (const p of outfield) {
+        if (p === exclude) continue;
+        const c = closestOnSeg(A, B, p);
+        if (c.d < CTRL_R && inField(c) && (!hit || c.t < hit.c.t)) hit = { p, c };
+      }
+      if (hit) {
+        const v = Math.hypot(B.x - A.x, B.y - A.y) * N_SAMPLES / (2 * 100 * DIST_PER_FORCE);
+        seg.push({ x: hit.c.x, y: hit.c.y });
+        all = all.concat(seg);
+        if (v <= CTRL_SPEED || depth >= 2) {
+          return { type: "ctrl", player: hit.p, point: { x: hit.c.x, y: hit.c.y }, pts: all, rebounds, lastTouch: hit.p.team };
+        }
+        // demasiado fuerte: rebota
+        const L = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+        const dx = (B.x - A.x) / L, dy = (B.y - A.y) / L;
+        const nx = (hit.c.x - hit.p.x) / CTRL_R, ny = (hit.c.y - hit.p.y) / CTRL_R;
+        const rx = -dx + 1.4 * nx, ry = -dy + 1.4 * ny;
+        ang = norm360(Math.atan2(-ry, rx) * 180 / Math.PI + (rand() - 0.5) * 50);
+        force = Math.max(3, v * 100 * REBOUND_KEEP);
+        rebounds.push({ p: hit.p, idx: all.length - 1 });
+        exclude = hit.p; lastTouch = hit.p.team; depth++;
+        x0 = hit.c.x; y0 = hit.c.y; bounced = true;
+        break;
+      }
+      if (inField(B)) { seg.push(B); continue; }
+      // cruza una línea
+      let best = null;
+      const test = (tc, side) => { if (tc >= 0 && tc <= 1 && (!best || tc < best.t)) best = { t: tc, side }; };
+      if (B.x < 0 && A.x >= 0) test(A.x / (A.x - B.x), "L");
+      if (B.x > FW && A.x <= FW) test((FW - A.x) / (B.x - A.x), "R");
+      if (B.y < 0 && A.y >= 0) test(A.y / (A.y - B.y), "T");
+      if (B.y > FH && A.y <= FH) test((FH - A.y) / (B.y - A.y), "B");
+      if (!best) best = { t: 0, side: B.y < 0 ? "T" : B.y > FH ? "B" : B.x < 0 ? "L" : "R" };
+      const c = { x: A.x + (B.x - A.x) * best.t, y: A.y + (B.y - A.y) * best.t };
+      seg.push(c);
+      all = all.concat(seg);
+      const base = { pts: all, point: c, rebounds, lastTouch };
+      if (best.side === "L" || best.side === "R") {
+        const def = best.side === "L" ? 0 : 1;
+        if (Math.abs(c.y - FH / 2) < GOAL_HALF - BALL_R) {
+          const gk = G.teams[def].players[0];
+          if (G.keepers && dist(gk, c) < KEEPER_REACH) return Object.assign(base, { type: "save", def });
+          const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1;
+          all.push({ x: clamp(c.x + dx / L * 1.6, -1.8, FW + 1.8), y: clamp(c.y + dy / L * 1.6, FH / 2 - 3.4, FH / 2 + 3.4) });
+          return Object.assign(base, { type: "goal", def, scorer: 1 - def, own: def === lastTouch });
+        }
+        const take = 1 - lastTouch;
+        if (def === take) return Object.assign(base, { type: "out", kind: "goalkick", take, spot: { x: def === 0 ? 5.5 : FW - 5.5, y: FH / 2 } });
+        return Object.assign(base, { type: "out", kind: "corner", take, spot: { x: best.side === "L" ? 0.5 : FW - 0.5, y: c.y < FH / 2 ? 0.5 : FH - 0.5 } });
+      }
+      return Object.assign(base, { type: "out", kind: "throw", take: 1 - lastTouch, spot: { x: clamp(c.x, 0.5, FW - 0.5), y: best.side === "T" ? 0.3 : FH - 0.3 } });
+    }
+    if (bounced) continue;
+    all = all.concat(seg);
+    return { type: "stop", pts: all, point: all[all.length - 1], rebounds, lastTouch };
+  }
+}
+
+function nearestPlayer(pt, teamIdx, exclude) {
+  let best = null, bd = 1e9;
+  const list = teamIdx == null ? G.teams[0].players.concat(G.teams[1].players) : G.teams[teamIdx].players;
+  for (const p of list) { if (p === exclude) continue; const d = dist(p, pt); if (d < bd) { bd = d; best = p; } }
+  return best;
+}
+
+// Tras el saque de centro: medios hacia el centro, delanteros junto a la defensa rival
+function spreadMoves(exclude) {
+  const moves = [];
+  for (const me of [0, 1]) {
+    const t = G.teams[me], dir = me === 0 ? 1 : -1;
+    const oppDef = G.teams[1 - me].players.filter(p => p.role === "def").map(p => p.hx);
+    const front = me === 0 ? Math.min.apply(null, oppDef) : Math.max.apply(null, oppDef);
+    const mids = t.players.filter(p => p.role === "mid").map(p => p.hx);
+    const mostAdv = me === 0 ? Math.max.apply(null, mids) : Math.min.apply(null, mids);
+    const delta = (me === 0 ? 50 : FW - 50) - mostAdv;
+    for (const p of t.players) {
+      if (p === exclude || p.gk) continue;
+      let x;
+      if (p.role === "mid") x = p.hx + delta;
+      else if (p.role === "fwd") x = front - dir * 1.5;
+      else x = p.hx;
+      if (Math.abs(x - p.x) > 0.01 || Math.abs(p.hy - p.y) > 0.01) moves.push({ p, x, y: p.hy });
+    }
+  }
+  return moves;
+}
+
+async function offsideCall(p, res) {
+  const id = G.id, pos = res.offs.get(p), def = 1 - G.turn;
+  sfx.whistle();
+  banner("¡FUERA DE JUEGO!", "#ffff00", 1500);
+  log("Fuera de juego del nº" + p.num + " de " + G.teams[G.turn].name + ". Tiro libre para " + G.teams[def].name + ".");
+  await sleep(1500); if (id !== G.id) return;
+  G.ball = { x: clamp(pos.x, 0.5, FW - 0.5), y: clamp(pos.y, 0.5, FH - 0.5) };
+  G.trail = [];
+  prepareTurn(def, nearestPlayer(G.ball, def), "freekick");
+}
+
+async function onLanded(res) {
+  const id = G.id, K = G.turn;
+  for (const r of res.rebounds) log("¡Rebota en el nº" + r.p.num + " de " + G.teams[r.p.team].name + "! Iba demasiado fuerte.");
+  // quién recibe se decide con las posiciones del momento en que el balón se para
+  const stopHolder = res.type === "stop" ? nearestPlayer(G.ball, null, res.rebounds.length ? null : res.kicker) : null;
+  if (G.needSpread && res.type !== "goal") {
+    G.needSpread = false;
+    const holder = res.type === "ctrl" ? res.player : res.type === "save" ? G.teams[res.def].players[0] : stopHolder;
+    G.phase = "moving";
+    // primero el que recibe va al balón, después se recolocan los demás
+    if (stopHolder) { await walkMany([{ p: stopHolder, x: G.ball.x, y: G.ball.y }]); if (id !== G.id) return; }
+    const mv = spreadMoves(holder);
+    if (mv.length) { await walkMany(mv); if (id !== G.id) return; }
+  }
+  G.needSpread = false;
+  if (res.type === "goal") {
+    const sc = G.teams[res.scorer];
+    sc.score++; updateScore(); sfx.goal();
+    banner(res.own ? "¡GOL EN PROPIA!" : "¡¡ G O L !!", sc.color, 2300);
+    log("¡GOL de " + sc.name + "!" + (res.own ? " (en propia puerta)" : "") + " " + G.teams[0].score + "-" + G.teams[1].score);
+    await sleep(2400); if (id !== G.id) return;
+    if (sc.score >= G.target) { gameOver(res.scorer); return; }
+    kickoff(res.def);
+    return;
+  }
+  if (res.type === "save") {
+    const gk = G.teams[res.def].players[0];
+    sfx.save(); banner("¡PARADÓN!", G.teams[res.def].color, 1300);
+    log("¡Para el portero de " + G.teams[res.def].name + "!");
+    await sleep(1300); if (id !== G.id) return;
+    G.ball = { x: gk.x, y: gk.y };
+    beginTurn(res.def, gk, "keeper");
+    return;
+  }
+  if (res.type === "out") {
+    sfx.out();
+    const tk = G.teams[res.take];
+    const txt = { throw: "FUERA · BANDA", goalkick: "FUERA · SAQUE DE PUERTA", corner: "FUERA · CÓRNER" }[res.kind];
+    banner(txt, "#ffffff", 1200);
+    log(KIND[res.kind].label + " para " + tk.name + ".");
+    await sleep(1200); if (id !== G.id) return;
+    G.ball = { x: res.spot.x, y: res.spot.y };
+    G.trail = [];
+    const taker = res.kind === "goalkick" ? tk.players[0] : nearestPlayer(res.spot, res.take);
+    prepareTurn(res.take, taker, res.kind);
+    return;
+  }
+  // un jugador corta el balón o el balón se para en el campo
+  const p = res.type === "ctrl" ? res.player : stopHolder;
+  if (p.team === K && res.offs.has(p)) { offsideCall(p, res); return; }
+  const t = G.teams[p.team];
+  sfx.ctrl();
+  log((res.type === "ctrl" ? "Corta el balón el nº" : "Controla el nº") + p.num + " de " + t.name + (p.team === K ? "" : " (cambio de posesión)") + ".");
+  await sleep(450); if (id !== G.id) return;
+  prepareTurn(p.team, p, "play");
+}
+
+function gameOver(w) {
+  G.phase = "over"; setInputs(false);
+  sfx.win();
+  const t = G.teams[w];
+  banner("¡GANA " + t.name + "!", t.color, 0);
+  log("FINAL: " + G.teams[0].name + " " + G.teams[0].score + " - " + G.teams[1].score + " " + G.teams[1].name);
+  $("turnTeam").textContent = "Partido terminado";
+  $("turnInfo").innerHTML = '<button class="btn" id="btnAgain" style="margin-top:4px">Revancha</button>';
+  $("btnAgain").addEventListener("click", newMatch);
+}
+
+function banner(text, color, ms) { G.banner = { text, color, until: ms ? performance.now() + ms : Infinity }; }
+
+/* Movimiento de jugadores */
+function walkMany(moves) {
+  return new Promise(resolve => {
+    const now = performance.now();
+    let maxDur = 0;
+    G.walks = moves.map(m => {
+      const d = Math.hypot(m.x - m.p.x, m.y - m.p.y), dur = clamp(d * 45, 0, 1400);
+      maxDur = Math.max(maxDur, dur);
+      return { p: m.p, sx: m.p.x, sy: m.p.y, ex: m.x, ey: m.y, t0: now, dur };
+    });
+    G.walkDone = { at: now + maxDur, resolve };
+  });
+}
+
+/* =====================================================================
+   MÁQUINA (CPU)
+   ===================================================================== */
+// Calcula ángulo y fuerza exactos para que el balón acabe en (tx,ty) con el viento actual
+function solve(sx, sy, tx, ty, wind) {
+  const wr = wind.a * Math.PI / 180;
+  const wx = Math.cos(wr) * wind.s, wy = -Math.sin(wr) * wind.s;
+  const vx = tx - sx, vy = ty - sy;
+  const A = vx * vx + vy * vy, B = -2 * WIND_K * (vx * wx + vy * wy), C = WIND_K * WIND_K * (wx * wx + wy * wy) - 1;
+  const disc = B * B - 4 * A * C;
+  if (A < 1e-6 || disc < 0) return null;
+  const u = (-B + Math.sqrt(disc)) / (2 * A);
+  const dx = u * vx - WIND_K * wx, dy = u * vy - WIND_K * wy;
+  return { a: norm360(Math.atan2(-dy, dx) * 180 / Math.PI), f: (1 / u) / DIST_PER_FORCE };
+}
+
+function crossingY(sx, sy, a, f, goalX) {
+  const pts = computePath(sx, sy, a, f, G.wind);
+  for (let i = 1; i < pts.length; i++) {
+    const p = pts[i - 1], q = pts[i];
+    if ((p.x - goalX) * (q.x - goalX) <= 0 && p.x !== q.x) {
+      const t = (goalX - p.x) / (q.x - p.x);
+      return p.y + (q.y - p.y) * t;
+    }
+  }
+  return null;
+}
+
+// Qué pasaría con un tiro (sin azar): devuelve puntuación o null si se pierde el balón
+function cpuEvaluate(sol, me, offs) {
+  const res = simulate(G.ball.x, G.ball.y, sol.a, sol.f, G.ctrl, G.wind, () => 0.5);
+  if (res.type === "goal") return res.scorer === me ? { score: 1000, goal: true } : null;
+  if (res.type !== "ctrl" && res.type !== "stop") return null;
+  const p = res.type === "ctrl" ? res.player : nearestPlayer(res.point, null, res.rebounds.length ? null : G.ctrl);
+  if (p.team !== me || offs.has(p)) return null;
+  const pos = res.point;
+  let od = 1e9;
+  for (const q of G.teams[1 - me].players) od = Math.min(od, dist(q, pos));
+  const prog = me === 0 ? pos.x : FW - pos.x;
+  let sc = prog + Math.min(od, 8) * 0.8;
+  if (pos.y < 5 || pos.y > FH - 5) sc -= 5;
+  if (prog < 20 && Math.abs(pos.y - FH / 2) < 14) sc -= 15;
+  return { score: sc, prog };
+}
+
+function cpuPlan() {
+  const me = G.turn, cfg = CPU_CFG[G.diff], b = G.ball;
+  const goalX = me === 0 ? FW : 0;
+  const dGoal = Math.hypot(goalX - b.x, FH / 2 - b.y);
+  const offs = offsideMap(me, G.kind);
+  const curProg = me === 0 ? b.x : FW - b.x;
+
+  const shotPlan = () => {
+    const gk = G.teams[1 - me].players[0];
+    let ty;
+    if (G.keepers) ty = FH / 2 + (gk.y <= FH / 2 ? 1 : -1) * 3.1;
+    else ty = FH / 2 + (Math.random() < .5 ? -1 : 1) * 1.5;
+    const tx = goalX + (me === 0 ? 2.5 : -2.5);
+    let aimY = ty, sol = null;
+    for (let k = 0; k < 5; k++) {
+      sol = solve(b.x, b.y, tx, aimY, G.wind);
+      if (!sol) break;
+      const cy = crossingY(b.x, b.y, sol.a, sol.f, goalX);
+      if (cy == null) break;
+      aimY += ty - cy;
+    }
+    if (!sol || sol.f > G.maxF) return null;
+    const ev = cpuEvaluate(sol, me, offs);
+    return ev && ev.goal ? sol : null;
+  };
+  if (G.kind !== "throw" && dGoal <= cfg.range) {
+    const sol = shotPlan();
+    if (sol) return { plan: sol, shot: true };
+  }
+
+  let cands = [];
+  for (let x = 3; x <= FW - 3; x += 3) {
+    for (let y = 3; y <= FH - 3; y += 3) {
+      if (Math.hypot(x - b.x, y - b.y) < 6) continue;
+      const sol = solve(b.x, b.y, x, y, G.wind);
+      if (!sol || sol.f > G.maxF * 0.97) continue;
+      const ev = cpuEvaluate(sol, me, offs);
+      if (!ev) continue;
+      if (ev.goal) return { plan: sol, shot: true };
+      cands.push({ sc: ev.score, prog: ev.prog, sol });
+    }
+  }
+  const fwd = cands.filter(c => c.prog >= curProg + 4);
+  if (fwd.length) cands = fwd;
+  else if (G.kind !== "throw" && dGoal < 58) {
+    const sol = shotPlan();
+    if (sol) return { plan: sol, shot: true };
+  }
+  if (cands.length) {
+    cands.sort((p, q) => q.sc - p.sc);
+    const k = Math.min(cands.length, cfg.pick);
+    return { plan: cands[Math.floor(Math.random() * k)].sol, shot: false };
+  }
+  const sol = solve(b.x, b.y, me === 0 ? FW - 10 : 10, FH / 2, G.wind) || { a: me === 0 ? 0 : 180, f: G.maxF };
+  return { plan: { a: sol.a, f: Math.min(sol.f, G.maxF) }, shot: false };
+}
+
+async function cpuPlay(id) {
+  await sleep(800); if (id !== G.id || G.phase !== "cpu") return;
+  const cfg = CPU_CFG[G.diff];
+  const { plan } = cpuPlan();
+  const a = Math.round(norm360(plan.a + tri() * cfg.noiseA));
+  const f = Math.round(clamp(plan.f + tri() * cfg.noiseF, 1, G.maxF));
+  // "teclea" los valores como en el Gorilla
+  const typeInto = async (el, str) => {
+    el.value = "";
+    for (const ch of str) {
+      await sleep(140); if (id !== G.id) return false;
+      el.value += ch; sfx.key(); if (el === $("inAngle")) drawDial();
+    }
+    return true;
+  };
+  if (!(await typeInto($("inAngle"), String(a)))) return;
+  await sleep(250); if (id !== G.id) return;
+  if (!(await typeInto($("inForce"), String(f)))) return;
+  await sleep(450); if (id !== G.id || G.phase !== "cpu") return;
+  shoot(a, f);
+}
+
+/* =====================================================================
+   DIBUJO (estilo pixel años 90)
+   ===================================================================== */
+const cv = $("field"), ctx = cv.getContext("2d");
+cv.width = (FW + 2 * M) * S; cv.height = (FH + 2 * M) * S;
+ctx.imageSmoothingEnabled = false;
+const px = x => Math.round((x + M) * S);
+const py = y => Math.round((y + M) * S);
+
+let fieldImg = null;
+function buildField() {
+  const c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height;
+  const g = c.getContext("2d");
+  g.fillStyle = "#1d6e1d"; g.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < 10; i++) {
+    g.fillStyle = i % 2 ? "#2f9a2f" : "#288a28";
+    g.fillRect(px(i * 10.5), py(-M + 1.5), Math.round(10.5 * S) + 1, Math.round((FH + 2 * M - 3) * S));
+  }
+  // tramado
+  for (let i = 0; i < 2600; i++) {
+    g.fillStyle = Math.random() < .5 ? "rgba(0,0,0,.10)" : "rgba(255,255,255,.06)";
+    g.fillRect(Math.floor(Math.random() * c.width), Math.floor(Math.random() * c.height), 1, 1);
+  }
+  g.fillStyle = "#f4f4f4";
+  const H = (x1, x2, y) => g.fillRect(px(x1), py(y), px(x2) - px(x1) + 1, 1);
+  const V = (x, y1, y2) => g.fillRect(px(x), py(y1), 1, py(y2) - py(y1) + 1);
+  const P = (cx, cy, r, f, a0, a1) => {
+    a0 = a0 || 0; a1 = a1 == null ? Math.PI * 2 : a1;
+    const steps = Math.ceil((a1 - a0) * r * S * 1.6);
+    for (let i = 0; i <= steps; i++) {
+      const a = a0 + (a1 - a0) * i / steps, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      if (!f || f(x, y)) g.fillRect(px(x), py(y), 1, 1);
+    }
+  };
+  H(0, FW, 0); H(0, FW, FH); V(0, 0, FH); V(FW, 0, FH); V(FW / 2, 0, FH);
+  for (const side of [0, 1]) {
+    const x0 = side ? FW : 0, s = side ? -1 : 1;
+    const pa = x0 + s * 16.5, ga = x0 + s * 5.5;
+    H(Math.min(x0, pa), Math.max(x0, pa), 34 - 20.16); H(Math.min(x0, pa), Math.max(x0, pa), 34 + 20.16); V(pa, 34 - 20.16, 34 + 20.16);
+    H(Math.min(x0, ga), Math.max(x0, ga), 34 - 9.16); H(Math.min(x0, ga), Math.max(x0, ga), 34 + 9.16); V(ga, 34 - 9.16, 34 + 9.16);
+    const spot = x0 + s * 11;
+    g.fillRect(px(spot), py(34), 2, 2);
+    P(spot, 34, 9.15, (x) => side ? x < FW - 16.5 : x > 16.5);
+  }
+  P(FW / 2, FH / 2, 9.15);
+  g.fillRect(px(FW / 2) - 1, py(FH / 2) - 1, 3, 3);
+  P(0, 0, 1, null, 0, Math.PI / 2); P(FW, 0, 1, null, Math.PI / 2, Math.PI);
+  P(0, FH, 1, null, -Math.PI / 2, 0); P(FW, FH, 1, null, Math.PI, Math.PI * 1.5);
+  // porterías con red
+  for (const side of [0, 1]) {
+    const xa = side ? px(FW) + 1 : px(-2), xb = side ? px(FW + 2) : px(0) - 1;
+    const ya = py(34 - GOAL_HALF), yb = py(34 + GOAL_HALF);
+    for (let x = xa; x <= xb; x++) for (let y = ya; y <= yb; y++) {
+      g.fillStyle = ((x + y) % 2 === 0) ? "#cfcfcf" : "rgba(0,0,0,.25)"; g.fillRect(x, y, 1, 1);
+    }
+    g.fillStyle = "#ffffff";
+    g.fillRect(xa, ya - 1, xb - xa + 1, 1); g.fillRect(xa, yb + 1, xb - xa + 1, 1);
+    g.fillRect(side ? xb : xa, ya - 1, 1, yb - ya + 3);
+    g.fillRect(px(side ? FW : 0) - 1, ya - 2, 3, 3); g.fillRect(px(side ? FW : 0) - 1, yb, 3, 3);
+  }
+  // banderines
+  for (const [x, y] of [[0, 0], [FW, 0], [0, FH], [FW, FH]]) {
+    g.fillStyle = "#ffff00"; g.fillRect(px(x), py(y) - 4, 3, 2); g.fillStyle = "#fff"; g.fillRect(px(x), py(y) - 4, 1, 4);
+  }
+  fieldImg = c;
+}
+
+// Fuente de píxeles 3x5 para los dorsales
+const DIG = ["111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001",
+             "111100111001111", "111100111101111", "111001001001001", "111101111101111", "111101111001111"];
+function drawNum(n, cx, cy, col) {
+  const s = String(n), w = s.length * 4 - 1;
+  let x0 = cx - Math.floor(w / 2);
+  ctx.fillStyle = col;
+  for (const ch of s) {
+    const bits = DIG[+ch];
+    for (let i = 0; i < 15; i++) if (bits[i] === "1") ctx.fillRect(x0 + (i % 3), cy - 2 + Math.floor(i / 3), 1, 1);
+    x0 += 4;
+  }
+}
+const MASK9 = ["..xxxxx..", ".xxxxxxx.", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", ".xxxxxxx.", "..xxxxx.."];
+function drawMask(mask, x0, y0, col) {
+  ctx.fillStyle = col;
+  for (let j = 0; j < mask.length; j++) for (let i = 0; i < mask[j].length; i++) if (mask[j][i] === "x") ctx.fillRect(x0 + i, y0 + j, 1, 1);
+}
+function drawPlayer(p) {
+  const cx = px(p.x), cy = py(p.y), t = G.teams[p.team];
+  const col = p.gk ? GK_COLORS[p.team] : t.color;
+  drawMask(MASK9, cx - 4 + 1, cy - 4 + 2, "rgba(0,0,0,.35)");
+  drawMask(MASK9, cx - 4, cy - 4, "#000");
+  ctx.fillStyle = col;
+  ctx.fillRect(cx - 2, cy - 3, 5, 7); ctx.fillRect(cx - 3, cy - 2, 7, 5);
+  drawNum(p.num, cx, cy, lum(col) > .6 ? "#000" : "#fff");
+}
+function drawHighlight(p, now) {
+  const cx = px(p.x), cy = py(p.y);
+  const on = Math.floor(now / 260) % 2 === 0;
+  ctx.fillStyle = on ? "#ffff00" : "#ff8000";
+  for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; ctx.fillRect(Math.round(cx + Math.cos(a) * 8), Math.round(cy + Math.sin(a) * 8), 1, 1); }
+  const by = cy - 15 + (on ? 0 : 1);
+  ctx.fillRect(cx - 3, by, 7, 1); ctx.fillRect(cx - 2, by + 1, 5, 1); ctx.fillRect(cx - 1, by + 2, 3, 1); ctx.fillRect(cx, by + 3, 1, 1);
+}
+function drawBall(x, y, still) {
+  let cx = px(x), cy = py(y);
+  if (still) { cx += 4; cy += 3; }
+  ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fillRect(cx - 1, cy + 1, 4, 2);
+  ctx.fillStyle = "#000"; ctx.fillRect(cx - 2, cy - 1, 5, 3); ctx.fillRect(cx - 1, cy - 2, 3, 5);
+  ctx.fillStyle = "#fff"; ctx.fillRect(cx - 1, cy - 1, 3, 3);
+  ctx.fillStyle = "#000"; ctx.fillRect(cx, cy, 1, 1);
+}
+function drawWindsock(now) {
+  if (!G.wind) return;
+  const x = 8, y = 8;
+  ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(x - 3, y - 3, 70, 24);
+  ctx.fillStyle = "#00c8ff"; ctx.font = "bold 9px 'Courier New', monospace"; ctx.textBaseline = "top";
+  ctx.fillText("VIENTO " + G.wind.s, x, y);
+  if (G.wind.s > 0) {
+    const r = G.wind.a * Math.PI / 180, cx = x + 56, cy = y + 9, L = 9;
+    ctx.fillStyle = "#00c8ff";
+    for (let i = -L; i <= L; i++) ctx.fillRect(Math.round(cx + Math.cos(r) * i), Math.round(cy - Math.sin(r) * i), 1, 1);
+    for (const da of [2.6, -2.6]) for (let i = 0; i < 4; i++)
+      ctx.fillRect(Math.round(cx + Math.cos(r) * L + Math.cos(r + da) * i), Math.round(cy - Math.sin(r) * L - Math.sin(r + da) * i), 1, 1);
+  }
+}
+function drawBanner(now) {
+  const b = G.banner; if (!b) return;
+  if (now > b.until) { G.banner = null; return; }
+  const W = cv.width, y = cv.height / 2 - 18;
+  ctx.fillStyle = "rgba(0,0,40,.78)"; ctx.fillRect(0, y, W, 36);
+  ctx.fillStyle = b.color; ctx.fillRect(0, y, W, 2); ctx.fillRect(0, y + 34, W, 2);
+  ctx.font = "bold 22px 'Courier New', monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#000"; ctx.fillText(b.text, W / 2 + 2, y + 20);
+  ctx.fillStyle = Math.floor(now / 200) % 2 ? "#ffff55" : "#ffffff"; ctx.fillText(b.text, W / 2, y + 18);
+  ctx.textAlign = "left";
+}
+function drawOffsideLine() {
+  if ((G.phase !== "input" && G.phase !== "cpu") || !G.ctrl) return;
+  if (G.kind === "kickoff" || G.kind === "throw" || G.kind === "corner" || G.kind === "goalkick") return;
+  let x = offsideLine(G.turn);
+  x = G.turn === 0 ? Math.max(x, FW / 2, G.ball.x) : Math.min(x, FW / 2, G.ball.x);
+  ctx.fillStyle = "rgba(255,255,0,.7)";
+  for (let y = py(0); y <= py(FH); y += 4) ctx.fillRect(px(x), y, 1, 2);
+}
+function drawDirectionHint() {
+  if (G.phase !== "input") return;
+  const a = parseFloat($("inAngle").value);
+  if (isNaN(a)) return;
+  const r = a * Math.PI / 180;
+  ctx.fillStyle = "rgba(255,255,255,.8)";
+  for (let i = 2; i <= 9; i += 1) {
+    if (i % 2) continue;
+    ctx.fillRect(px(G.ball.x + Math.cos(r) * i), py(G.ball.y - Math.sin(r) * i), 1, 1);
+  }
+}
+
+function draw(now) {
+  ctx.drawImage(fieldImg, 0, 0);
+  if (G.phase === "menu") return;
+  // estela del último tiro (como el plátano del Gorilla)
+  for (let i = 0; i < G.trail.length; i += 4) {
+    ctx.fillStyle = "rgba(255,255,160,.75)"; ctx.fillRect(px(G.trail[i].x), py(G.trail[i].y), 1, 1);
+  }
+  const all = G.teams[0].players.concat(G.teams[1].players).slice().sort((a, b) => a.y - b.y);
+  for (const p of all) drawPlayer(p);
+  if (G.ctrl && (G.phase === "input" || G.phase === "cpu")) drawHighlight(G.ctrl, now);
+  drawOffsideLine();
+  drawDirectionHint();
+  drawBall(G.ball.x, G.ball.y, !G.flight);
+  drawWindsock(now);
+  drawBanner(now);
+}
+
+function update(now) {
+  if (G.flight) {
+    const f = G.flight, prog = clamp((now - f.t0) / f.dur, 0, 1);
+    const idx = Math.min(f.pts.length - 1, Math.floor(prog * (f.pts.length - 1)));
+    G.ball = { x: f.pts[idx].x, y: f.pts[idx].y };
+    G.trail = f.pts.slice(0, idx + 1);
+    while (f.hitDone < f.hitIdx.length && idx >= f.hitIdx[f.hitDone]) { f.hitDone++; sfx.bounce(); }
+    if (prog >= 1) { G.flight = null; onLanded(f.res); }
+  }
+  if (G.walks.length) {
+    for (const w of G.walks) {
+      const k = w.dur ? clamp((now - w.t0) / w.dur, 0, 1) : 1;
+      w.p.x = w.sx + (w.ex - w.sx) * k; w.p.y = w.sy + (w.ey - w.sy) * k;
+    }
+    if (now >= G.walkDone.at) {
+      for (const w of G.walks) { w.p.x = w.ex; w.p.y = w.ey; }
+      G.walks = []; const r = G.walkDone.resolve; G.walkDone = null; r();
+    }
+  }
+}
+
+function loop(now) {
+  try { update(now); draw(now); } catch (e) { console.error(e); }
+  requestAnimationFrame(loop);
+}
+
+/* =====================================================================
+   ARRANQUE
+   ===================================================================== */
+fillMenu();
+buildField();
+$("inAngle").addEventListener("input", drawDial);
+$("inAngle").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("inForce").focus(); $("inForce").select(); } });
+$("inForce").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); tryShootFromInputs(); } });
+$("btnShoot").addEventListener("click", tryShootFromInputs);
+$("btnSound").addEventListener("click", () => { G.sound = !G.sound; updateSoundBtn(); });
+$("btnMenu").addEventListener("click", backToMenu);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
